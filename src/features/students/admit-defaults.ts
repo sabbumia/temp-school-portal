@@ -1,0 +1,28 @@
+import { EMPTY_GUARDIAN, type AdmitStudentInput } from "./schemas";
+
+export const blankAdmission = (today: string): AdmitStudentInput => ({
+  fullName: "",
+  fullNameBn: "",
+  gender: "male",
+  dateOfBirth: "",
+  birthRegistrationNo: "",
+  bloodGroup: "",
+  religion: "",
+  nationality: "Bangladeshi",
+  presentAddress: "",
+  permanentAddress: "",
+  phone: "",
+  previousSchoolName: "",
+  previousClass: "",
+  previousSchoolTcNo: "",
+  previousSchoolNotes: "",
+  admissionDate: today,
+  internalNotes: "",
+  guardianAccessAcknowledged: false,
+  familyMode: "new",
+  familyId: "",
+  guardian: EMPTY_GUARDIAN,
+  sectionId: "",
+  createLogin: true,
+  confirmDuplicates: false,
+});
