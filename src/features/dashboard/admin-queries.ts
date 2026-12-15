@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, lt, lte, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   academicEvents,
@@ -16,7 +16,7 @@ import {
   teachers,
   users,
 } from "@/db/schema";
-import { monthRange } from "@/lib/dates";
+import { addDays, monthRange } from "@/lib/dates";
 import { getCurrentSession } from "@/lib/school";
 
 /** Admin dashboard (blueprint 4.3): counts, attendance, collection, dues, admissions, approvals, events, activity. */
@@ -24,6 +24,9 @@ import { getCurrentSession } from "@/lib/school";
 export async function getAdminDashboard(today: string) {
   const session = await getCurrentSession();
   const month = monthRange(today);
+  const trendStart = addDays(today, -6);
+  const [sy, sm] = month.start.split("-").map(Number);
+  const collectionStart = new Date(Date.UTC(sy, sm - 1 - 5, 1)).toISOString().slice(0, 10);
 
   const [
     studentCount,
@@ -38,6 +41,8 @@ export async function getAdminDashboard(today: string) {
     upcomingEvents,
     recentActivity,
     userCount,
+    trendRows,
+    collectionRows,
   ] = await Promise.all([
     db
       .select({ n: count() })
@@ -118,7 +123,44 @@ export async function getAdminDashboard(today: string) {
       .select({ n: count() })
       .from(users)
       .where(and(eq(users.status, "active"), isNull(users.deletedAt))),
+    db
+      .select({ date: studentAttendance.attendanceDate, status: studentAttendance.status, n: count() })
+      .from(studentAttendance)
+      .where(and(gte(studentAttendance.attendanceDate, trendStart), lte(studentAttendance.attendanceDate, today)))
+      .groupBy(studentAttendance.attendanceDate, studentAttendance.status),
+    db
+      .select({
+        month: sql<string>`substr(${payments.paymentDate}::text, 1, 7)`,
+        total: sql<string>`coalesce(sum(${payments.amount}), 0)::text`,
+      })
+      .from(payments)
+      .where(and(eq(payments.status, "completed"), gte(payments.paymentDate, collectionStart), lt(payments.paymentDate, month.end)))
+      .groupBy(sql`1`)
+      .orderBy(sql`1`),
   ]);
+
+  // Last 7 days: share of recorded students who were present or late. Missing days stay null.
+  const byDate = new Map<string, { ok: number; total: number }>();
+  for (const r of trendRows) {
+    const e = byDate.get(r.date) ?? { ok: 0, total: 0 };
+    e.total += r.n;
+    if (r.status === "present" || r.status === "late") e.ok += r.n;
+    byDate.set(r.date, e);
+  }
+  const attendanceTrend = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    const e = byDate.get(date);
+    return { date, rate: e && e.total > 0 ? (e.ok / e.total) * 100 : null };
+  });
+
+  // Last 6 months of completed payments, oldest first, zero-filled.
+  const byMonth = new Map(collectionRows.map((r) => [r.month, Number(r.total)]));
+  const [cy, cm] = month.start.split("-").map(Number);
+  const collectionTrend = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(cy, cm - 1 - (5 - i), 1));
+    const key = d.toISOString().slice(0, 7);
+    return { month: key, total: byMonth.get(key) ?? 0 };
+  });
 
   const att = { present: 0, absent: 0, late: 0, leave: 0 };
   for (const r of attendanceRows) {
@@ -139,6 +181,8 @@ export async function getAdminDashboard(today: string) {
     pendingApprovals: { leave: pendingLeave[0].n, marks: pendingMarks[0].n },
     upcomingEvents,
     recentActivity,
+    attendanceTrend,
+    collectionTrend,
   };
 }
 

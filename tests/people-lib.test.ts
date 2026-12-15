@@ -6,13 +6,18 @@ import { trigramSimilarity } from "@/lib/similarity";
 
 describe("codes", () => {
   it("formats student ids, admission numbers and employee ids", () => {
-    expect(formatStudentCode("STD", 2026, 7)).toBe("STD-2026-0007");
+    // Counter 1 prints as 101 (CODE_SEQUENCE_START).
+    expect(formatStudentCode(2026, 1)).toBe("26101");
+    expect(formatStudentCode(2026, 7)).toBe("26107");
+    expect(formatStudentCode(2007, 1)).toBe("07101");
     expect(formatAdmissionNo(2026, 123)).toBe("ADM-2026-0123");
-    expect(formatEmployeeId("EMP", 12)).toBe("EMP-0012");
+    expect(formatEmployeeId(1)).toBe("9101");
+    expect(formatEmployeeId(12)).toBe("9112");
   });
 
-  it("does not truncate numbers past four digits", () => {
-    expect(formatStudentCode("STD", 2026, 12345)).toBe("STD-2026-12345");
+  it("does not truncate large counters", () => {
+    expect(formatStudentCode(2026, 12345)).toBe("2612445");
+    expect(formatAdmissionNo(2026, 12345)).toBe("ADM-2026-12345");
   });
 
   it("derives a lower-case login name and the year", () => {

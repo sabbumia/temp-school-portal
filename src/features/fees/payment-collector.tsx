@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { collectPaymentAction } from "./actions2";
-import { studentDueList } from "./queries";
+import { studentDueListQuery } from "./query-actions";
 import { StudentSearch } from "./student-search";
 import type { paymentMethodsList } from "./queries";
 
@@ -22,14 +22,18 @@ export function PaymentCollector({ methods }: { methods: Method[] }) {
   const [student, setStudent] = useState<Student | null>(null);
   const [dues, setDues] = useState<DueItem[]>([]);
   const [allocations, setAllocations] = useState<Record<string, string>>({});
-  const [form, setForm] = useState({ paymentDate: new Date().toISOString().slice(0, 10), amount: "", methodId: methods[0]?.id ?? "", referenceNo: "", payerName: "", notes: "" });
+  const [form, setForm] = useState({ paymentDate: new Date().toLocaleDateString("en-CA"), amount: "", methodId: methods[0]?.id ?? "", referenceNo: "", payerName: "", notes: "" });
   const [receipt, setReceipt] = useState<string | null>(null);
 
   function selectStudent(s: Student) {
     setStudent(s); setReceipt(null);
     startTransition(async () => {
-      const d = await studentDueList(s.id); setDues(d);
-      const a: Record<string, string> = {}; for (const item of d) a[item.id] = "0"; setAllocations(a);
+      try {
+        const d = await studentDueListQuery({ studentId: s.id }); setDues(d);
+        const a: Record<string, string> = {}; for (const item of d) a[item.id] = "0"; setAllocations(a);
+      } catch {
+        toast.error("Could not load this student's dues.");
+      }
     });
   }
 
@@ -43,7 +47,15 @@ export function PaymentCollector({ methods }: { methods: Method[] }) {
       const allocList = Object.entries(allocations).filter(([, v]) => Number(v) > 0).map(([studentFeeId, amount]) => ({ studentFeeId, amount }));
       if (allocList.length === 0) { toast.error("Allocate the payment to at least one fee item."); return; }
       const r = await collectPaymentAction({ studentId: student!.id, paymentDate: form.paymentDate, amount: form.amount, methodId: form.methodId, referenceNo: form.referenceNo || undefined, payerName: form.payerName || undefined, notes: form.notes || undefined, allocations: allocList });
-      if (r.ok) { setReceipt(r.data.receiptNo); toast.success(`Payment: ${r.data.receiptNo}`); const d = await studentDueList(student!.id); setDues(d); }
+      if (r.ok) {
+        setReceipt(r.data.receiptNo);
+        toast.success(`Payment: ${r.data.receiptNo}`);
+        try {
+          setDues(await studentDueListQuery({ studentId: student!.id }));
+        } catch {
+          setDues([]);
+        }
+      }
       else toast.error(r.message);
     });
   }

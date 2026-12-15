@@ -18,8 +18,8 @@ export interface AdmittedSummary {
 /** Shown after a successful admission: IDs, and the one-time credential slip. */
 export function AdmittedPanel({ done }: { done: AdmittedSummary }) {
   return (
-    <div className="max-w-xl space-y-4">
-      <Alert>
+    <div className="max-w-xl space-y-4 animate-in fade-in zoom-in-95 duration-500">
+      <Alert className="border-success/30 bg-success/10">
         <AlertTitle>{done.name} has been admitted</AlertTitle>
         <AlertDescription>
           Student ID {done.studentCode} · Admission no. {done.admissionNo}

@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { classes, sections, studentAttendance, studentEnrollments, students, teacherAssignments } from "@/db/schema";

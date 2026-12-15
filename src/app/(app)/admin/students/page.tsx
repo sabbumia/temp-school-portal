@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Upload, UserPlus } from "lucide-react";
+import { ChevronRight, Phone, Upload, UserPlus } from "lucide-react";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
@@ -26,30 +26,64 @@ const columns: Column<StudentListRow>[] = [
     header: "Student",
     mobile: "primary",
     cell: (s) => (
-      <Link href={`/admin/students/${s.id}`} className="flex items-center gap-3 font-medium text-primary hover:underline">
+      <Link href={`/admin/students/${s.id}`} className="group/name flex items-center gap-3">
         <PersonPhoto name={s.fullName} fileId={s.photoFileId} />
-        <span>{s.fullName}</span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate font-medium text-foreground transition-colors group-hover/name:text-primary">
+            {s.fullName}
+          </span>
+          <span className="block truncate font-mono text-[11px] text-muted-foreground">{s.studentCode}</span>
+        </span>
       </Link>
     ),
   },
-  { key: "code", header: "Student ID", cell: (s) => <span className="font-mono text-xs">{s.studentCode}</span> },
+  { key: "code", header: "Student ID", cell: (s) => <span className="font-mono text-xs">{s.studentCode}</span>, mobile: "hide" },
   { key: "adm", header: "Admission no.", cell: (s) => <span className="font-mono text-xs">{s.admissionNo}</span> },
   {
     key: "class",
     header: "Class",
     cell: (s) =>
       s.className ? (
-        `${s.className} ${s.sectionName ?? ""}`.trim()
+        <span className="inline-flex items-center rounded-lg bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+          {`${s.className} ${s.sectionName ?? ""}`.trim()}
+        </span>
       ) : (
-        <span className="text-muted-foreground">Not placed</span>
+        <span className="text-xs text-muted-foreground">Not placed</span>
       ),
   },
-  { key: "roll", header: "Roll", cell: (s) => s.rollNo ?? "-" },
-  { key: "phone", header: "Guardian phone", cell: (s) => s.guardianPhone ?? "-" },
+  { key: "roll", header: "Roll", cell: (s) => <span className="tabular">{s.rollNo ?? "-"}</span> },
+  {
+    key: "phone",
+    header: "Guardian phone",
+    cell: (s) =>
+      s.guardianPhone ? (
+        <a href={`tel:${s.guardianPhone}`} className="inline-flex items-center gap-1.5 text-sm hover:text-primary">
+          <Phone className="size-3.5 text-muted-foreground" aria-hidden />
+          {s.guardianPhone}
+        </a>
+      ) : (
+        "-"
+      ),
+  },
   {
     key: "status",
     header: "Status",
     cell: (s) => (s.deletedAt ? <StatusBadge status="archived" /> : <StatusBadge status={s.status} />),
+  },
+  {
+    key: "open",
+    header: "",
+    mobile: "hide",
+    className: "w-10 text-right",
+    cell: (s) => (
+      <Link
+        href={`/admin/students/${s.id}`}
+        aria-label={`Open ${s.fullName}`}
+        className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+      >
+        <ChevronRight className="size-4" aria-hidden />
+      </Link>
+    ),
   },
 ];
 
@@ -68,7 +102,7 @@ async function Content({ searchParams }: { searchParams: Promise<RawSearchParams
     <>
       <PageHeader
         title="Students"
-        description="Admissions, class placement and family details."
+        description={`Admissions, class placement and family details. ${total} ${total === 1 ? "student" : "students"} found.`}
         breadcrumbs={[{ label: "People" }, { label: "Students" }]}
         actions={
           canAdmit && (

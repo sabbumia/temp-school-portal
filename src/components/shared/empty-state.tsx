@@ -18,11 +18,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-gradient-to-b from-muted/40 to-transparent px-6 py-12 text-center animate-in fade-in zoom-in-95 duration-500",
         className,
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground [&_svg]:size-5">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15 [&_svg]:size-6">
         {icon ?? <Inbox aria-hidden />}
       </span>
       <p className="font-medium">{title}</p>
@@ -46,10 +46,10 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-gradient-to-b from-destructive/10 to-destructive/5 px-6 py-12 text-center animate-in fade-in zoom-in-95 duration-500"
     >
-      <span className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-        <AlertTriangle className="size-5" aria-hidden />
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/20">
+        <AlertTriangle className="size-6" aria-hidden />
       </span>
       <p className="font-medium">{title}</p>
       {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}

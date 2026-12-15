@@ -16,7 +16,7 @@ type Method = { id: string; name: string };
 export function ExpensesManager({ expenses, methods }: { expenses: Expense[]; methods: Method[] }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ expenseDate: new Date().toISOString().slice(0, 10), category: "general", description: "", amount: "", methodId: methods[0]?.id ?? "", paidTo: "" });
+  const [form, setForm] = useState({ expenseDate: new Date().toLocaleDateString("en-CA"), category: "general", description: "", amount: "", methodId: methods[0]?.id ?? "", paidTo: "" });
 
   function submit() {
     startTransition(async () => {

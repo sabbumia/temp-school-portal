@@ -19,7 +19,28 @@ export type NavIcon =
   | "key"
   | "students"
   | "teachers"
-  | "profile";
+  | "profile"
+  | "session"
+  | "classes"
+  | "sections"
+  | "subjects"
+  | "links"
+  | "assignments"
+  | "rollover"
+  | "attendance"
+  | "teacherAttendance"
+  | "leave"
+  | "events"
+  | "exams"
+  | "fees"
+  | "collect"
+  | "notices"
+  | "timetable"
+  | "reports"
+  | "documents"
+  | "school"
+  | "expenses"
+  | "results";
 
 export interface NavItem {
   label: string;
@@ -49,43 +70,50 @@ export const NAVIGATION: Record<RoleKey, NavSection[]> = {
     {
       title: "Academic",
       items: [
-        { label: "Sessions", href: "/admin/sessions", icon: "settings", permission: "academic.sessions.manage" },
-        { label: "Classes", href: "/admin/classes", icon: "settings", permission: "classes.manage" },
-        { label: "Sections", href: "/admin/sections", icon: "settings", permission: "sections.manage" },
-        { label: "Subjects", href: "/admin/subjects", icon: "settings", permission: "subjects.manage" },
-        { label: "Class subjects", href: "/admin/class-subjects", icon: "settings", permission: "subjects.manage" },
-        { label: "Assignments", href: "/admin/assignments", icon: "settings", permission: "assignments.manage" },
-        { label: "Rollover", href: "/admin/rollover", icon: "settings", permission: "students.promote" },
+        { label: "Sessions", href: "/admin/sessions", icon: "session", permission: "academic.sessions.manage" },
+        { label: "Classes", href: "/admin/classes", icon: "classes", permission: "classes.manage" },
+        { label: "Sections", href: "/admin/sections", icon: "sections", permission: "sections.manage" },
+        { label: "Subjects", href: "/admin/subjects", icon: "subjects", permission: "subjects.manage" },
+        { label: "Class subjects", href: "/admin/class-subjects", icon: "links", permission: "subjects.manage" },
+        { label: "Assignments", href: "/admin/assignments", icon: "assignments", permission: "assignments.manage" },
+        { label: "Rollover", href: "/admin/rollover", icon: "rollover", permission: "students.promote" },
       ],
     },
     {
       title: "Attendance",
       items: [
-        { label: "Student attendance", href: "/admin/attendance", icon: "settings", permission: "attendance.view" },
-        { label: "Teacher attendance", href: "/admin/teacher-attendance", icon: "settings", permission: "teacher_attendance.manage" },
-        { label: "Leave requests", href: "/admin/leave", icon: "settings", permission: "leave.approve" },
-        { label: "Events", href: "/admin/events", icon: "settings", permission: "academic.sessions.manage" },
+        { label: "Student attendance", href: "/admin/attendance", icon: "attendance", permission: "attendance.view" },
+        { label: "Teacher attendance", href: "/admin/teacher-attendance", icon: "teacherAttendance", permission: "teacher_attendance.manage" },
+        { label: "Leave requests", href: "/admin/leave", icon: "leave", permission: "leave.approve" },
+        { label: "Events", href: "/admin/events", icon: "events", permission: "academic.sessions.manage" },
+      ],
+    },
+    {
+      title: "Exams",
+      items: [
+        { label: "Exams", href: "/admin/exams", icon: "exams", permission: "exams.manage" },
+        { label: "Results", href: "/admin/results", icon: "results", permission: "exams.manage" },
       ],
     },
     {
       title: "Fees",
       items: [
-        { label: "Fee management", href: "/admin/fees", icon: "settings", permission: "fees.structure.manage" },
-        { label: "Collect payment", href: "/admin/fees/collect", icon: "settings", permission: "fees.collect" },
+        { label: "Fee management", href: "/admin/fees", icon: "fees", permission: "fees.structure.manage" },
+        { label: "Collect payment", href: "/admin/fees/collect", icon: "collect", permission: "fees.collect" },
       ],
     },
     {
       title: "Communication",
       items: [
-        { label: "Notices", href: "/admin/notices", icon: "settings", permission: "notices.manage" },
-        { label: "Timetable", href: "/admin/timetable", icon: "settings", permission: "timetable.manage" },
+        { label: "Notices", href: "/admin/notices", icon: "notices", permission: "notices.manage" },
+        { label: "Timetable", href: "/admin/timetable", icon: "timetable", permission: "timetable.manage" },
       ],
     },
     {
       title: "Reports & Docs",
       items: [
-        { label: "Reports", href: "/admin/reports", icon: "settings", permission: "reports.view" },
-        { label: "Documents", href: "/admin/documents", icon: "settings", permission: "documents.view" },
+        { label: "Reports", href: "/admin/reports", icon: "reports", permission: "reports.view" },
+        { label: "Documents", href: "/admin/documents", icon: "documents", permission: "documents.view" },
       ],
     },
     {
@@ -94,8 +122,8 @@ export const NAVIGATION: Record<RoleKey, NavSection[]> = {
         { label: "Users", href: "/admin/users", icon: "users", permission: "users.manage" },
         { label: "Permissions", href: "/admin/permissions", icon: "shield", permission: "permissions.manage" },
         { label: "Settings", href: "/admin/settings", icon: "settings", permission: "settings.manage" },
-        { label: "School profile", href: "/admin/school-profile", icon: "settings", permission: "settings.manage" },
-        { label: "Expenses", href: "/admin/expenses", icon: "settings", permission: "expenses.manage" },
+        { label: "School profile", href: "/admin/school-profile", icon: "school", permission: "settings.manage" },
+        { label: "Expenses", href: "/admin/expenses", icon: "expenses", permission: "expenses.manage" },
         { label: "Audit log", href: "/admin/audit", icon: "scroll", permission: "audit.view" },
       ],
     },
@@ -106,10 +134,11 @@ export const NAVIGATION: Record<RoleKey, NavSection[]> = {
       title: "My school",
       items: [
         { label: "My students", href: "/teacher/students", icon: "students", permission: "students.view" },
-        { label: "Mark attendance", href: "/teacher/attendance", icon: "settings", permission: "attendance.mark" },
-        { label: "Enter marks", href: "/teacher/marks", icon: "settings", permission: "marks.enter" },
-        { label: "Leave requests", href: "/teacher/leave", icon: "settings", permission: "leave.request" },
-        { label: "My timetable", href: "/teacher/timetable", icon: "settings", permission: "timetable.view" },
+        { label: "Mark attendance", href: "/teacher/attendance", icon: "attendance", permission: "attendance.mark" },
+        { label: "Enter marks", href: "/teacher/marks", icon: "exams", permission: "marks.enter" },
+        { label: "Section results", href: "/teacher/results", icon: "results", permission: "marks.view" },
+        { label: "Leave requests", href: "/teacher/leave", icon: "leave", permission: "leave.request" },
+        { label: "My timetable", href: "/teacher/timetable", icon: "timetable", permission: "timetable.view" },
         { label: "My profile", href: "/teacher/profile", icon: "profile", permission: "teachers.view" },
       ],
     },
@@ -120,9 +149,9 @@ export const NAVIGATION: Record<RoleKey, NavSection[]> = {
       title: "My school",
       items: [
         { label: "My profile", href: "/student/profile", icon: "profile", permission: "students.view" },
-        { label: "My fees", href: "/student/fees", icon: "settings", permission: "fees.view" },
-        { label: "My results", href: "/student/results", icon: "settings", permission: "marks.view" },
-        { label: "My timetable", href: "/student/timetable", icon: "settings", permission: "timetable.view" },
+        { label: "My fees", href: "/student/fees", icon: "fees", permission: "fees.view" },
+        { label: "My results", href: "/student/results", icon: "results", permission: "marks.view" },
+        { label: "My timetable", href: "/student/timetable", icon: "timetable", permission: "timetable.view" },
       ],
     },
   ],

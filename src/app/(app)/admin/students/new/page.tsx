@@ -5,13 +5,15 @@ import { FormSkeleton } from "@/components/shared/skeletons";
 import { AdmitForm } from "@/features/students/admit-form";
 import { placementOptions } from "@/features/students/queries";
 import { requirePermission } from "@/lib/guards";
+import { todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Admit student" };
 
 async function Content() {
   await requirePermission("students.create");
   const { session, sections } = await placementOptions();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
   return (
     <>
       <PageHeader

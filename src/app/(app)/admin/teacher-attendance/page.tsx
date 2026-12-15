@@ -5,12 +5,14 @@ import { TableSkeleton } from "@/components/shared/skeletons";
 import { TeacherAttendanceGrid } from "@/features/attendance/teacher-attendance-grid";
 import { activeTeachers, teacherAttendanceForDate } from "@/features/attendance/queries2";
 import { requirePermission } from "@/lib/guards";
+import { todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Teacher attendance" };
 
 async function Content() {
   await requirePermission("teacher_attendance.manage");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
   const [teachers, existing] = await Promise.all([activeTeachers(), teacherAttendanceForDate(today)]);
   return (
     <>

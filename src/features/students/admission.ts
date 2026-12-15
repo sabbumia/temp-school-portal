@@ -7,7 +7,6 @@ import type { AuditContext } from "@/lib/audit";
 import { formatAdmissionNo, formatStudentCode, usernameFromCode, yearOf } from "@/lib/codes";
 import { uniqueViolation } from "@/lib/db-errors";
 import { reserveSequence } from "@/lib/numbering";
-import { getSettingTx } from "@/lib/settings";
 import { blankToNull } from "@/lib/validators";
 import { storeUpload } from "@/features/files/service";
 import { createAccount, type PreparedCredential } from "@/features/users/service";
@@ -210,10 +209,9 @@ export async function admitStudent(tx: Tx, input: AdmitStudentInput, ctx: AdmitC
     }
 
     const year = yearOf(core.admissionDate);
-    const prefix = await getSettingTx(tx, "student.code_prefix");
     const [codeSeq] = await reserveSequence(tx, `student_code:${year}`, 1);
     const [admSeq] = await reserveSequence(tx, `admission_no:${year}`, 1);
-    const studentCode = formatStudentCode(prefix, year, codeSeq);
+    const studentCode = formatStudentCode(year, codeSeq);
     const admissionNo = formatAdmissionNo(year, admSeq);
 
     let userId: string | null = null;

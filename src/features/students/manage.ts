@@ -7,6 +7,8 @@ import { diffFields, type AuditContext } from "@/lib/audit";
 import { markFileDeleted, storeUpload } from "@/features/files/service";
 import { reactivateUser, suspendUser } from "@/features/users/service";
 import { blankToNull } from "@/lib/validators";
+import { todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 import { familyColumns, mapStudentConflict, placeInSection, studentColumns } from "./admission";
 import type { StudentStatus, UpdateContactInput, UpdateStudentInput } from "./schemas";
 
@@ -150,7 +152,7 @@ export async function changeSection(
     throw new AppError("INVALID_STATE", "The student is already in that section.");
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
 
   // Close the old enrollment instead of deleting it, so attendance and marks
   // that reference enrollmentId stay intact.

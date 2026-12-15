@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { executeRolloverAction } from "./rollover-action";
 import { PROMOTION_OUTCOMES, type PromotionOutcome } from "./rollover-types";
-import { studentsForPromotion } from "./queries2";
+import { studentsForPromotionQuery } from "./query-actions";
 import type { listSessions } from "./queries";
-import type { enrollmentCountsByClass } from "./queries2";
+import type { enrollmentCountsByClass, studentsForPromotion } from "./queries2";
 
 type CountRow = Awaited<ReturnType<typeof enrollmentCountsByClass>>[number];
 type StudentRow = Awaited<ReturnType<typeof studentsForPromotion>>[number];
@@ -25,9 +25,14 @@ export function RolloverWizard({ sessions, currentSession, counts }: { sessions:
 
   async function loadStudents() {
     const all: Record<string, StudentRow[]> = {};
-    for (const c of counts) {
-      if (c.total === 0) continue;
-      all[c.classId] = await studentsForPromotion(currentSession!.id, c.classId);
+    try {
+      for (const c of counts) {
+        if (c.total === 0) continue;
+        all[c.classId] = await studentsForPromotionQuery({ sessionId: currentSession!.id, classId: c.classId });
+      }
+    } catch {
+      toast.error("Could not load students for review.");
+      return;
     }
     setStudents(all);
     const d: Record<string, PromotionOutcome> = {};

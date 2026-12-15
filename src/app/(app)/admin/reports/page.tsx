@@ -7,6 +7,8 @@ import { classListReport, feeCollectionReport } from "@/features/reports/queries
 import { listSessions, classOptions, sectionOptions } from "@/features/academic/queries";
 import { getCurrentSession } from "@/lib/school";
 import { requirePermission } from "@/lib/guards";
+import { addDays, todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -15,8 +17,8 @@ async function Content() {
   const session = await getCurrentSession();
   const [sessions, classes] = await Promise.all([listSessions(), classOptions()]);
   const sections = session ? await sectionOptions(session.id) : [];
-  const today = new Date().toISOString().slice(0, 10);
-  const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
+  const monthAgo = addDays(today, -30);
   const classList = session ? await classListReport(session.id) : [];
   const feeCollection = await feeCollectionReport(monthAgo, today);
   return (

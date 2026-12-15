@@ -14,6 +14,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:verify": "tsx scripts/db-verify.ts",
     "db:create-admin": "tsx scripts/create-admin.ts",
+    "db:seed-demo": "tsx --conditions=react-server scripts/seed-demo.ts",
+    "db:remove-demo": "tsx --conditions=react-server scripts/remove-demo.ts",
     "test:storage": "tsx --conditions=react-server scripts/test-storage.ts",
     "test:auth": "tsx scripts/test-auth.ts",
     "test:phase2": "tsx --conditions=react-server scripts/test-phase2.ts",

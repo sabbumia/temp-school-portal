@@ -38,12 +38,18 @@ export function DataTable<T>({
 
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
+      <div className="panel-shadow hidden overflow-x-auto rounded-2xl border bg-card animate-in fade-in duration-500 md:block">
         <Table>
-          <TableHeader>
-            <TableRow>
+          <TableHeader className="bg-muted/50">
+            <TableRow className="hover:bg-transparent">
               {columns.map((c) => (
-                <TableHead key={c.key} className={c.className}>
+                <TableHead
+                  key={c.key}
+                  className={cn(
+                    "h-11 px-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase",
+                    c.className,
+                  )}
+                >
                   {c.header}
                 </TableHead>
               ))}
@@ -51,9 +57,9 @@ export function DataTable<T>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)}>
+              <TableRow key={rowKey(row)} className="group/row even:bg-muted/20">
                 {columns.map((c) => (
-                  <TableCell key={c.key} className={c.className}>
+                  <TableCell key={c.key} className={cn("px-4 py-3", c.className)}>
                     {c.cell(row)}
                   </TableCell>
                 ))}
@@ -63,11 +69,14 @@ export function DataTable<T>({
         </Table>
       </div>
 
-      <ul className="space-y-2 md:hidden">
+      <ul className="space-y-3 md:hidden">
         {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-xl border bg-card p-3">
-            <div className="mb-2 font-medium">{primary.cell(row)}</div>
-            <dl className="space-y-1.5 text-sm">
+          <li
+            key={rowKey(row)}
+            className="panel-shadow rounded-2xl border bg-card p-4 animate-in fade-in slide-in-from-bottom-1 duration-500"
+          >
+            <div className="mb-3 border-b pb-3 font-medium">{primary.cell(row)}</div>
+            <dl className="space-y-2 text-sm">
               {secondary.map((c) => (
                 <div key={c.key} className={cn("flex items-start justify-between gap-3", c.className)}>
                   <dt className="shrink-0 text-muted-foreground">{c.header}</dt>

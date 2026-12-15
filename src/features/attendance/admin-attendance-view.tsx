@@ -1,15 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { dailyAttendanceSummary, sectionStudents, sectionAttendance } from "./queries";
-import { attendanceCorrectionsForDate } from "./queries2";
+import {
+  attendanceCorrectionsQuery,
+  dailyAttendanceSummaryQuery,
+  sectionAttendanceQuery,
+  sectionStudentsQuery,
+} from "./query-actions";
 import { correctAttendanceAction } from "./actions";
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from "./schemas";
+import type { dailyAttendanceSummary } from "./queries";
 
 type SummaryRow = Awaited<ReturnType<typeof dailyAttendanceSummary>>[number];
 
@@ -25,13 +29,27 @@ export function AdminAttendanceView({ summary, today, sessionId }: { summary: Su
     setDate(d);
     if (!sessionId) return;
     startTransition(async () => {
-      setRows(await dailyAttendanceSummary(sessionId, d));
+      try {
+        setRows(await dailyAttendanceSummaryQuery({ sessionId, date: d }));
+      } catch {
+        toast.error("Could not load that date.");
+      }
     });
   }
 
   async function openSection(sectionId: string) {
     setDetailSection(sectionId);
-    const [studs, existing, corrs] = await Promise.all([sectionStudents(sectionId), sectionAttendance(sectionId, date), attendanceCorrectionsForDate(date)]);
+    let studs, existing, corrs;
+    try {
+      [studs, existing, corrs] = await Promise.all([
+        sectionStudentsQuery({ sectionId }),
+        sectionAttendanceQuery({ sectionId, date }),
+        attendanceCorrectionsQuery({ date }),
+      ]);
+    } catch {
+      toast.error("Could not load section details.");
+      return;
+    }
     const existingMap = new Map(existing.map((e: { enrollmentId: string; id: string; status: string; remark: string | null }) => [e.enrollmentId, e]));
     setDetailStudents(studs.map((s: { enrollmentId: string; fullName: string; rollNo: number | null }) => {
       const ex = existingMap.get(s.enrollmentId);

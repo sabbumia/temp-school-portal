@@ -82,22 +82,9 @@ export const SETTING_DEFS = {
     group: "Numbering",
     editable: true,
   },
-  "student.code_prefix": {
-    schema: z.string().regex(/^[A-Za-z0-9-]{1,8}$/),
-    default: "STD",
-    label: "Student code prefix",
-    help: "Applies to newly admitted students only.",
-    group: "Numbering",
-    editable: true,
-  },
-  "teacher.id_prefix": {
-    schema: z.string().regex(/^[A-Za-z0-9-]{1,8}$/),
-    default: "EMP",
-    label: "Employee ID prefix",
-    help: "Applies to newly added teachers only.",
-    group: "Numbering",
-    editable: true,
-  },
+  // Student IDs (26101) and employee IDs (9101) are fixed digit formats with no
+  // prefix, so "student.code_prefix" and "teacher.id_prefix" no longer exist.
+  // See lib/codes.ts. The seed drops stale rows for removed keys.
   "auth.staff_min_password": {
     schema: z.number().int(),
     default: 12,

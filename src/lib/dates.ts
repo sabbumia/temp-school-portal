@@ -80,3 +80,21 @@ export function formatDateTime(
 export function formatTime(time: string | null | undefined): string {
   return time ? time.slice(0, 5) : "-";
 }
+
+/** `date` moved by `days` (negative goes back), as YYYY-MM-DD. */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** "Mon", "Tue"... for a YYYY-MM-DD string. */
+export function shortWeekday(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** "Jan", "Feb"... for a YYYY-MM string. */
+export function shortMonth(yearMonth: string): string {
+  const [y, m] = yearMonth.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" }).format(new Date(Date.UTC(y, m - 1, 1)));
+}

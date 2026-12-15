@@ -36,16 +36,17 @@ export const calculateResultsAction = secureAction("results.calculate", {
       const subResults = calculateSubjectResults(subjectMarks, gradeBands);
       const overall = calculateOverallResult(subResults, subjectMarks, gradeBands, ec.overallPassPercent ? Number(ec.overallPassPercent) : undefined);
 
-      const resultId = crypto.randomUUID();
-      await tx.insert(examResults).values({
-        id: resultId, examClassId: input.examClassId, enrollmentId, totalMarks: overall.totalMarks, totalFullMarks: overall.totalFullMarks,
+      const [resultRow] = await tx.insert(examResults).values({
+        examClassId: input.examClassId, enrollmentId, totalMarks: overall.totalMarks, totalFullMarks: overall.totalFullMarks,
         percentage: overall.percentage.toFixed(2), gpa: overall.gpa?.toFixed(2) ?? null, gradeLabel: overall.gradeLabel,
         resultStatus: overall.resultStatus, failedSubjectCount: overall.failedSubjectCount, isPublished: false,
       }).onConflictDoUpdate({ target: [examResults.examClassId, examResults.enrollmentId], set: {
         totalMarks: overall.totalMarks, totalFullMarks: overall.totalFullMarks, percentage: overall.percentage.toFixed(2),
         gpa: overall.gpa?.toFixed(2) ?? null, gradeLabel: overall.gradeLabel, resultStatus: overall.resultStatus,
         failedSubjectCount: overall.failedSubjectCount, calcVersion: sql`${examResults.calcVersion} + 1`, calculatedAt: new Date(),
-      }});
+      }}).returning({ id: examResults.id });
+      // On recalculation the row already exists and keeps its original id, so use the id the database returns.
+      const resultId = resultRow.id;
 
       for (let i = 0; i < esList.length; i++) {
         const sr = subResults[i];

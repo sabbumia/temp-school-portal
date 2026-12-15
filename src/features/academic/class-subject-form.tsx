@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { createClassSubjectSchema, type CreateClassSubjectInput } from "./schemas";
-import { subjectOptions } from "./queries2";
+import { subjectOptionsQuery } from "./query-actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { listSessions, classOptions } from "./queries";
 
@@ -31,7 +31,9 @@ export function ClassSubjectForm({ existing, sessions, classes, onDone, action }
     defaultValues: existing ?? { sessionId: "", classId: "", subjectId: "", isOptional: false, fullMarks: "100", passMarks: "33", countsInTotal: true, sortOrder: 0 },
   });
 
-  useEffect(() => { subjectOptions().then(setSubjects); }, []);
+  useEffect(() => {
+    subjectOptionsQuery({}).then(setSubjects).catch(() => toast.error("Could not load subjects."));
+  }, []);
 
   function submit(values: CreateClassSubjectInput) {
     startTransition(async () => {

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { FormActions } from "@/components/shared/form-section";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { buildFormData } from "@/lib/form-data";
@@ -141,10 +143,15 @@ export function AdmitForm({ sections, today }: { sections: SectionOption[]; toda
 
         <PlacementFields sections={sections} photoError={photoError} onPhoto={onPhoto} />
 
-        <Button type="submit" disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Admit student
-        </Button>
+        <FormActions>
+          <Button type="button" variant="outline" nativeButton={false} render={<Link href="/admin/students" />}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
+            Admit student
+          </Button>
+        </FormActions>
       </form>
     </FormProvider>
   );

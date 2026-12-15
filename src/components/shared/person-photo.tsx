@@ -25,9 +25,11 @@ export function PersonPhoto({
 }) {
   const src = fileId ? `/api/files/${fileId}${large ? "" : "?variant=thumb"}` : undefined;
   return (
-    <Avatar className={cn(large ? "size-24" : "size-9", className)}>
+    <Avatar className={cn(large ? "size-24 ring-4 ring-primary/10" : "size-10 ring-2 ring-primary/10", className)}>
       {src && <AvatarImage src={src} alt={`Photo of ${name}`} />}
-      <AvatarFallback>{initials(name)}</AvatarFallback>
+      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 font-semibold text-primary">
+        {initials(name)}
+      </AvatarFallback>
     </Avatar>
   );
 }

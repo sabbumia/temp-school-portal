@@ -7,7 +7,6 @@ import { diffFields, type AuditContext } from "@/lib/audit";
 import { formatEmployeeId, usernameFromCode } from "@/lib/codes";
 import { uniqueViolation } from "@/lib/db-errors";
 import { reserveSequence } from "@/lib/numbering";
-import { getSettingTx } from "@/lib/settings";
 import { blankToNull } from "@/lib/validators";
 import { markFileDeleted, storeUpload } from "@/features/files/service";
 import { createAccount, reactivateUser, suspendUser, type PreparedCredential } from "@/features/users/service";
@@ -71,9 +70,8 @@ export async function createTeacher(
   const cols = teacherColumns(input);
   await assertEmailFree(tx, cols.email, null);
   try {
-    const prefix = await getSettingTx(tx, "teacher.id_prefix");
     const [seq] = await reserveSequence(tx, "employee_id", 1);
-    const employeeId = formatEmployeeId(prefix, seq);
+    const employeeId = formatEmployeeId(seq);
 
     let userId: string | null = null;
     let login: { username: string; temporaryPassword: string } | null = null;

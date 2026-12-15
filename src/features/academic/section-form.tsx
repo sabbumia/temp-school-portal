@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createSectionSchema, type CreateSectionInput } from "./schemas";
-import { teacherOptions } from "./queries2";
+import { teacherOptionsQuery } from "./query-actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { listSessions, classOptions } from "./queries";
 
@@ -30,7 +30,9 @@ export function SectionForm({ existing, sessions, classes, onDone, action }: Pro
     defaultValues: existing ? { sessionId: existing.sessionId, classId: existing.classId, name: existing.name, capacity: existing.capacity, classTeacherId: existing.classTeacherId ?? "", room: existing.room ?? "" } : { sessionId: "", classId: "", name: "", capacity: null, classTeacherId: "", room: "" },
   });
 
-  useEffect(() => { teacherOptions().then(setTeachers); }, []);
+  useEffect(() => {
+    teacherOptionsQuery({}).then(setTeachers).catch(() => toast.error("Could not load teachers."));
+  }, []);
 
   function submit(values: CreateSectionInput) {
     startTransition(async () => {

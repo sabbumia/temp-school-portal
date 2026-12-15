@@ -140,6 +140,15 @@ async function seedFinanceAndSystem() {
       .values({ key, value, description })
       .onConflictDoNothing({ target: settings.key });
   }
+  // Keys dropped from the registry would otherwise sit in the table for ever
+  // and show up as "unknown setting" rows on the settings page.
+  const liveKeys = SETTINGS.map(([key]) => key);
+  const staleSettings = (await db.select({ key: settings.key }).from(settings))
+    .filter((row) => !liveKeys.includes(row.key))
+    .map((row) => row.key);
+  if (staleSettings.length) {
+    await db.delete(settings).where(inArray(settings.key, staleSettings));
+  }
   for (const [i, [name, kind, start, end]] of BELLS.entries()) {
     await db
       .insert(timetablePeriods)

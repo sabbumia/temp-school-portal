@@ -57,8 +57,6 @@ export const SETTINGS: [string, unknown, string][] = [
   ["features.expenses_enabled", true, "Expense log module"],
   ["marks.approval_required", false, "Marks need Admin approval before results"],
   ["receipt.prefix", "RC", "Receipt number prefix"],
-  ["student.code_prefix", "STD", "Student code prefix"],
-  ["teacher.id_prefix", "EMP", "Employee ID prefix"],
   ["auth.staff_min_password", 12, "Minimum password length for staff"],
   ["auth.student_min_password", 8, "Minimum password length for students"],
   ["upload.max_bytes", 4194304, "Maximum upload size in bytes"],

@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Search } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { searchStudentForPayment } from "./queries";
+import { searchStudentForPaymentQuery } from "./query-actions";
 
 type Student = { id: string; fullName: string; studentCode: string; className: string; sectionName: string };
 
@@ -15,7 +16,13 @@ export function StudentSearch({ onSelect }: { onSelect: (s: Student) => void }) 
 
   function search() {
     if (!query.trim()) return;
-    startTransition(async () => { setResults(await searchStudentForPayment(query.trim())); });
+    startTransition(async () => {
+      try {
+        setResults(await searchStudentForPaymentQuery({ query: query.trim() }));
+      } catch {
+        toast.error("Could not search students.");
+      }
+    });
   }
 
   return (

@@ -22,12 +22,18 @@ export function MarksGrid({ data }: { data: GridData | null }) {
   const subject = data.subjects[subjectIdx];
   if (!subject) return <p className="text-sm text-muted-foreground">No subjects configured for this exam class.</p>;
 
+  const visibleStudents = data.students.filter((s) => s.viewable[subjectIdx]);
+  const editableStudents = visibleStudents.filter((s) => s.editable[subjectIdx]);
+  const keyOf = (enrollmentId: string) => `${subject.id}|${enrollmentId}`;
+
   function save() {
     startTransition(async () => {
-      const records = data!.students.map((s) => {
-        const m = marks[s.enrollmentId] ?? { status: "pending", obtained: "" };
+      const records = editableStudents.map((s) => {
+        const existing = s.marks[subjectIdx];
+        const m = marks[keyOf(s.enrollmentId)] ?? { status: existing?.markStatus ?? "pending", obtained: existing?.marksObtained ?? "" };
         return { enrollmentId: s.enrollmentId, markStatus: m.status as typeof MARK_STATUSES[number], marksObtained: m.obtained || undefined };
       });
+      if (records.length === 0) { toast.error("You cannot edit marks for this subject."); return; }
       const r = await saveMarksAction({ examSubjectId: subject.id, records });
       if (r.ok) toast.success(`Saved marks for ${r.data.count} students`);
       else toast.error(r.message);
@@ -48,21 +54,23 @@ export function MarksGrid({ data }: { data: GridData | null }) {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr><th className="px-3 py-2 w-12">Roll</th><th className="px-3 py-2">Student</th><th className="px-3 py-2 w-32">Status</th><th className="px-3 py-2 w-24">Marks</th></tr></thead>
           <tbody>
-            {data.students.map((s) => {
+            {visibleStudents.map((s) => {
               const existing = s.marks[subjectIdx];
-              const m = marks[s.enrollmentId] ?? { status: existing?.markStatus ?? "pending", obtained: existing?.marksObtained ?? "" };
+              const canEdit = s.editable[subjectIdx];
+              const k = keyOf(s.enrollmentId);
+              const m = marks[k] ?? { status: existing?.markStatus ?? "pending", obtained: existing?.marksObtained ?? "" };
               return (
                 <tr key={s.enrollmentId} className="border-t">
                   <td className="px-3 py-2">{s.rollNo ?? "-"}</td>
                   <td className="px-3 py-2 font-medium">{s.fullName} <span className="text-xs text-muted-foreground">({s.sectionName})</span></td>
                   <td className="px-3 py-2">
-                    <Select value={m.status} onValueChange={(v) => setMarks((prev) => ({ ...prev, [s.enrollmentId]: { ...m, status: v ?? "pending" } }))}>
+                    <Select value={m.status} disabled={!canEdit} onValueChange={(v) => setMarks((prev) => ({ ...prev, [k]: { ...m, status: v ?? "pending" } }))}>
                       <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
                       <SelectContent>{MARK_STATUSES.map((st) => <SelectItem key={st} value={st}>{st}</SelectItem>)}</SelectContent>
                     </Select>
                   </td>
                   <td className="px-3 py-2">
-                    <Input className="h-8 w-20" value={m.obtained} onChange={(e) => setMarks((prev) => ({ ...prev, [s.enrollmentId]: { ...m, obtained: e.target.value } }))} placeholder="0" disabled={m.status !== "scored"} />
+                    <Input className="h-8 w-20" value={m.obtained} onChange={(e) => setMarks((prev) => ({ ...prev, [k]: { ...m, obtained: e.target.value } }))} placeholder="0" disabled={!canEdit || m.status !== "scored"} />
                   </td>
                 </tr>
               );
@@ -70,7 +78,11 @@ export function MarksGrid({ data }: { data: GridData | null }) {
           </tbody>
         </table>
       </div>
-      <Button onClick={save} disabled={pending}>{pending && <Loader2 className="size-4 animate-spin" />} Save marks</Button>
+      {editableStudents.length > 0 ? (
+        <Button onClick={save} disabled={pending}>{pending && <Loader2 className="size-4 animate-spin" />} Save marks</Button>
+      ) : (
+        <p className="text-sm text-muted-foreground">View only: you are not assigned to teach this subject, so you cannot edit these marks.</p>
+      )}
     </div>
   );
 }

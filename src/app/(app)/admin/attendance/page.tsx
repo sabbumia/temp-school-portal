@@ -6,13 +6,18 @@ import { AdminAttendanceView } from "@/features/attendance/admin-attendance-view
 import { dailyAttendanceSummary } from "@/features/attendance/queries";
 import { getCurrentSession } from "@/lib/school";
 import { requirePermission } from "@/lib/guards";
+import { todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Student attendance" };
 
 async function Content() {
-  await requirePermission("attendance.view");
+  // School-wide figures across every section, plus the correction controls in
+  // the view below. `attendance.view` is a teacher default and would be too
+  // loose here, so this page and its query-actions both require the stricter key.
+  await requirePermission("attendance.correct");
   const session = await getCurrentSession();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
   const summary = session ? await dailyAttendanceSummary(session.id, today) : [];
   return (
     <>

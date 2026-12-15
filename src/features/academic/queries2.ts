@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {

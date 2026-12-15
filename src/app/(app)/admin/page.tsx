@@ -1,6 +1,5 @@
 ﻿import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/shared/page-header";
 import { DashboardSkeleton } from "@/components/shared/skeletons";
 import { AdminDashboard } from "@/features/dashboard/admin-dashboard";
 import { getAdminDashboard } from "@/features/dashboard/admin-queries";
@@ -18,8 +17,7 @@ async function Content() {
   const data = await getAdminDashboard(todayIn(timezone));
   return (
     <>
-      <PageHeader title={`Welcome, ${user.name}`} description="School overview for today." />
-      <AdminDashboard data={data} can={(key) => isPermissionKey(key) && permissions.has(key)} />
+      <AdminDashboard data={data} name={user.name} timeZone={timezone} can={(key) => isPermissionKey(key) && permissions.has(key)} />
     </>
   );
 }

@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { FormActions } from "@/components/shared/form-section";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { updateStudentAction } from "./actions";
@@ -47,15 +48,15 @@ export function EditStudentForm({ initial }: { initial: UpdateStudentInput }) {
         )}
         <StudentDetailFields />
         <GuardianFields />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={pending}>
-            {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            Save changes
-          </Button>
+        <FormActions>
           <Button type="button" variant="outline" onClick={() => router.back()}>
             Cancel
           </Button>
-        </div>
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+            Save changes
+          </Button>
+        </FormActions>
       </form>
     </FormProvider>
   );

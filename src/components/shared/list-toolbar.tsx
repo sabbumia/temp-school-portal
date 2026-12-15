@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PAGE_SIZES } from "@/lib/list-params";
 
@@ -13,7 +13,7 @@ export interface FilterDef {
 }
 
 const selectClass =
-  "h-9 min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+  "h-9 min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm transition-colors outline-none hover:border-ring/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
 /**
  * Search (debounced 300 ms) and filters. State lives in the URL so views can be
@@ -66,18 +66,19 @@ export function ListToolbar({
   const active = (params.get("q") ?? "") !== "" || filters.some((f) => params.get(f.key));
 
   return (
-    <div className="no-print mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-      <div className="relative w-full sm:max-w-xs">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+    <div className="no-print panel-shadow mb-4 flex flex-col gap-2 rounded-2xl border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="relative w-full sm:max-w-sm sm:flex-1">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           type="search"
           value={text}
           onChange={(e) => onType(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="h-9 pl-8"
+          className="h-9 pl-9"
         />
       </div>
+      <SlidersHorizontal className="hidden size-4 text-muted-foreground sm:block" aria-hidden />
       {filters.map((f) => (
         <select
           key={f.key}
@@ -114,7 +115,7 @@ export function ListToolbar({
             setText("");
             router.replace(pathname);
           }}
-          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-sm text-destructive transition-colors hover:bg-destructive/10"
         >
           <X className="size-3.5" aria-hidden /> Clear
         </button>

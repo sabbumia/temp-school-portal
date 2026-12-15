@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { markAttendanceAction } from "./actions";
-import { sectionAttendance, sectionStudents } from "./queries";
+import { sectionAttendanceQuery, sectionStudentsQuery } from "./query-actions";
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from "./schemas";
 
 interface Section { id: string; name: string; className: string; enrolled: number }
@@ -24,7 +24,16 @@ export function AttendanceGrid({ sections, today }: { sections: Section[]; today
 
   async function load() {
     if (!sectionId) return;
-    const [studs, existing] = await Promise.all([sectionStudents(sectionId), sectionAttendance(sectionId, date)]);
+    let studs, existing;
+    try {
+      [studs, existing] = await Promise.all([
+        sectionStudentsQuery({ sectionId }),
+        sectionAttendanceQuery({ sectionId, date }),
+      ]);
+    } catch {
+      toast.error("Could not load this section.");
+      return;
+    }
     setStudents(studs);
     const s: Record<string, AttendanceStatus> = {};
     const r: Record<string, string> = {};

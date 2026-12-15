@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Camera, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { CredentialSlip } from "@/components/shared/credential-slip";
 import { FormField } from "@/components/shared/form-field";
+import { CheckCard, FormActions, FormSection } from "@/components/shared/form-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { buildFormData } from "@/lib/form-data";
-import { cn } from "@/lib/utils";
-import { selectClass } from "@/features/students/student-fields";
+import { PhotoPicker } from "@/features/students/photo-picker";
 import { PHOTO_MAX_BYTES } from "@/features/students/schemas";
 import { createTeacherAction } from "./actions";
 import { EMPTY_TEACHER, createTeacherSchema, type CreateTeacherInput } from "./schemas";
@@ -62,8 +62,8 @@ export function CreateTeacherForm() {
 
   if (done) {
     return (
-      <div className="max-w-xl space-y-4">
-        <Alert>
+      <div className="max-w-xl space-y-4 animate-in fade-in zoom-in-95 duration-500">
+        <Alert className="border-success/30 bg-success/10">
           <AlertTitle>{done.fullName} has been added</AlertTitle>
           <AlertDescription>Employee ID {done.employeeId}</AlertDescription>
         </Alert>
@@ -93,26 +93,25 @@ export function CreateTeacherForm() {
           </Alert>
         )}
         <TeacherFields />
-        <fieldset className="space-y-3 rounded-xl border p-4">
-          <legend className="px-1 text-sm font-semibold">Photo and login</legend>
-          <FormField id="t-photo" label="Photo" hint="JPEG, PNG or WebP, 4 MB at most." error={photoError ?? undefined}>
-            <input
-              id="t-photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => onPhoto(e.target.files?.[0] ?? null)}
-              className={cn(selectClass, "h-auto py-1.5")}
-            />
+        <FormSection title="Photo and login" description="Optional photo and a sign-in account." icon={<Camera />}>
+          <FormField id="t-photo" label="Photo" className="sm:col-span-2">
+            <PhotoPicker id="t-photo" error={photoError} onPhoto={onPhoto} />
           </FormField>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1 size-4" {...form.register("createLogin")} />
-            <span>Create a teacher login now (username is the employee ID; a temporary password is shown once).</span>
-          </label>
-        </fieldset>
-        <Button type="submit" disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Add teacher
-        </Button>
+          <CheckCard
+            title="Create a teacher login now"
+            description="The username is the employee ID. A temporary password is shown once."
+            {...form.register("createLogin")}
+          />
+        </FormSection>
+        <FormActions>
+          <Button type="button" variant="outline" nativeButton={false} render={<Link href="/admin/teachers" />}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
+            Add teacher
+          </Button>
+        </FormActions>
       </form>
     </FormProvider>
   );

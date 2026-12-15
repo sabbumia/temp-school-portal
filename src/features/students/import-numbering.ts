@@ -5,7 +5,6 @@ import { sections } from "@/db/schema";
 import { AppError } from "@/lib/action-result";
 import { formatAdmissionNo, formatStudentCode, yearOf } from "@/lib/codes";
 import { reserveSequence } from "@/lib/numbering";
-import { getSettingTx } from "@/lib/settings";
 import type { PreparedRow } from "./import-analyse";
 
 /**
@@ -13,7 +12,6 @@ import type { PreparedRow } from "./import-analyse";
  * reservation per admission year. Runs inside the confirming transaction only.
  */
 export async function numberRows(tx: Tx, rows: PreparedRow[]) {
-  const prefix = await getSettingTx(tx, "student.code_prefix");
   const years = [...new Set(rows.map((r) => yearOf(r.input.admissionDate)))].sort();
   const codes = new Map<number, string>();
   const admissions = new Map<number, string>();
@@ -22,7 +20,7 @@ export async function numberRows(tx: Tx, rows: PreparedRow[]) {
     const codeSeq = await reserveSequence(tx, `student_code:${year}`, inYear.length);
     const admSeq = await reserveSequence(tx, `admission_no:${year}`, inYear.length);
     inYear.forEach((r, i) => {
-      codes.set(r.line, formatStudentCode(prefix, year, codeSeq[i]));
+      codes.set(r.line, formatStudentCode(year, codeSeq[i]));
       admissions.set(r.line, formatAdmissionNo(year, admSeq[i]));
     });
   }

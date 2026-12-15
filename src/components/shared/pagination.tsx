@@ -34,7 +34,7 @@ export function Pagination({
   const from = total === 0 ? 0 : (current - 1) * size + 1;
   const to = Math.min(total, current * size);
   const linkClass =
-    "inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-sm font-medium hover:bg-accent";
+    "inline-flex h-9 items-center gap-1 rounded-lg border bg-card px-3 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-accent";
   const disabledClass = "pointer-events-none opacity-50";
 
   return (
@@ -51,7 +51,7 @@ export function Pagination({
         >
           <ChevronLeft className="size-4" aria-hidden /> Previous
         </Link>
-        <span className="tabular px-1 text-muted-foreground">
+        <span className="tabular rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
           Page {current} of {pages}
         </span>
         <Link

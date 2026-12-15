@@ -1,8 +1,10 @@
 "use client";
 
+import { HeartHandshake, Lock, MapPinned, School, UserRound, Users } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import type { z } from "zod";
 import { FormField } from "@/components/shared/form-field";
+import { CheckCard, FormSection } from "@/components/shared/form-section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { BLOOD_GROUPS, GENDERS, GENDER_LABEL, type GuardianInput, type studentCoreFields } from "./schemas";
@@ -10,14 +12,30 @@ import { BLOOD_GROUPS, GENDERS, GENDER_LABEL, type GuardianInput, type studentCo
 export type PersonFormValues = z.infer<typeof studentCoreFields> & { guardian: GuardianInput };
 
 export const selectClass =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+  "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm transition-colors outline-none hover:border-ring/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
-export function Group({ title, children }: { title: string; children: React.ReactNode }) {
+const GROUP_ICONS: Record<string, React.ReactNode> = {
+  Student: <UserRound />,
+  "Previous school": <School />,
+  Internal: <Lock />,
+  Family: <Users />,
+  "Guardian and family": <HeartHandshake />,
+  "Placement and login": <MapPinned />,
+};
+
+export function Group({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <fieldset className="space-y-3 rounded-xl border p-4">
-      <legend className="px-1 text-sm font-semibold">{title}</legend>
-      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
-    </fieldset>
+    <FormSection title={title} description={description} icon={GROUP_ICONS[title]}>
+      {children}
+    </FormSection>
   );
 }
 
@@ -100,10 +118,11 @@ export function StudentDetailFields() {
         <FormField id="s-internal" label="Internal notes" hint="Visible to Admin only." className="sm:col-span-2" error={e.internalNotes?.message}>
           <Textarea id="s-internal" rows={2} {...register("internalNotes")} />
         </FormField>
-        <label className="flex items-start gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" className="mt-1 size-4" {...register("guardianAccessAcknowledged")} />
-          <span>The guardian has been told how this school stores and uses the student&apos;s data.</span>
-        </label>
+        <CheckCard
+          title="Data use acknowledged"
+          description="The guardian has been told how this school stores and uses the student's data."
+          {...register("guardianAccessAcknowledged")}
+        />
       </Group>
     </>
   );

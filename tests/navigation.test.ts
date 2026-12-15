@@ -35,7 +35,7 @@ describe("navigation by role and permission", () => {
   });
 
   it("teachers see their dashboard, their students and their own profile", () => {
-    expect(hrefs("teacher", holds("teacher"))).toEqual(["/teacher", "/teacher/students", "/teacher/attendance", "/teacher/marks", "/teacher/leave", "/teacher/timetable", "/teacher/profile"]);
+    expect(hrefs("teacher", holds("teacher"))).toEqual(["/teacher", "/teacher/students", "/teacher/attendance", "/teacher/marks", "/teacher/results", "/teacher/leave", "/teacher/timetable", "/teacher/profile"]);
   });
 
   it("students see their dashboard and their own profile, nothing about other people", () => {

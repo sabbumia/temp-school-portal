@@ -17,10 +17,10 @@ async function RedirectIfSignedIn() {
 
 export default function LoginPage() {
   return (
-    <Card>
+    <Card className="panel-shadow rounded-2xl ring-1 ring-primary/10 [--card-spacing:--spacing(6)]">
       <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>Use the username given to you by the school office.</CardDescription>
+        <CardTitle className="text-2xl font-semibold tracking-tight">Welcome back</CardTitle>
+        <CardDescription>Sign in with the username given to you by the school office.</CardDescription>
       </CardHeader>
       <CardContent>
         <Suspense fallback={null}>

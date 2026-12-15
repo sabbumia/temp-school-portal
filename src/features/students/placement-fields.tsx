@@ -2,7 +2,8 @@
 
 import { useFormContext } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
-import { cn } from "@/lib/utils";
+import { CheckCard } from "@/components/shared/form-section";
+import { PhotoPicker } from "./photo-picker";
 import type { AdmitStudentInput } from "./schemas";
 import { Group, selectClass } from "./student-fields";
 
@@ -39,19 +40,14 @@ export function PlacementFields({
           ))}
         </select>
       </FormField>
-      <FormField id="a-photo" label="Photo" hint="JPEG, PNG or WebP, 4 MB at most." error={photoError ?? undefined}>
-        <input
-          id="a-photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => onPhoto(e.target.files?.[0] ?? null)}
-          className={cn(selectClass, "h-auto py-1.5")}
-        />
+      <FormField id="a-photo" label="Photo" error={undefined}>
+        <PhotoPicker id="a-photo" error={photoError} onPhoto={onPhoto} />
       </FormField>
-      <label className="flex items-start gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" className="mt-1 size-4" {...register("createLogin")} />
-        <span>Create a student login now (username is the student ID; a temporary password is shown once).</span>
-      </label>
+      <CheckCard
+        title="Create a student login now"
+        description="The username is the student ID. A temporary password is shown once."
+        {...register("createLogin")}
+      />
     </Group>
   );
 }

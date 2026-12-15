@@ -29,9 +29,9 @@ async function ChangePasswordContent() {
 
 export default function ChangePasswordPage() {
   return (
-    <Card>
+    <Card className="panel-shadow rounded-2xl ring-1 ring-primary/10 [--card-spacing:--spacing(6)]">
       <CardHeader>
-        <CardTitle>Change password</CardTitle>
+        <CardTitle className="text-2xl font-semibold tracking-tight">Change password</CardTitle>
       </CardHeader>
       <CardContent>
         <Suspense fallback={<Skeleton className="h-72 w-full" />}>

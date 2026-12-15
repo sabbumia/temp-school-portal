@@ -1,6 +1,5 @@
 ﻿import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/shared/page-header";
 import { DashboardSkeleton } from "@/components/shared/skeletons";
 import { StudentDashboard } from "@/features/dashboard/student-dashboard";
 import { getStudentDashboard } from "@/features/dashboard/student-queries";
@@ -16,8 +15,7 @@ async function Content() {
   const data = await getStudentDashboard(user.id, todayIn(timezone));
   return (
     <>
-      <PageHeader title={`Welcome, ${user.name}`} description="Your school day and progress." />
-      <StudentDashboard data={data} />
+      <StudentDashboard data={data} name={user.name} timeZone={timezone} />
     </>
   );
 }

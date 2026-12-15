@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createAssignmentSchema, type CreateAssignmentInput } from "./schemas";
-import { sectionOptions } from "./queries";
-import { subjectOptions, teacherOptions } from "./queries2";
+import { sectionOptionsQuery, subjectOptionsQuery, teacherOptionsQuery } from "./query-actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { listSessions } from "./queries";
 
@@ -24,9 +23,15 @@ export function AssignmentForm({ sessions, onDone, action }: { sessions: Awaited
     defaultValues: { sessionId: "", teacherId: "", sectionId: "", subjectId: "" },
   });
 
-  useEffect(() => { teacherOptions().then(setTeachers); subjectOptions().then(setSubjects); }, []);
+  useEffect(() => {
+    teacherOptionsQuery({}).then(setTeachers).catch(() => toast.error("Could not load teachers."));
+    subjectOptionsQuery({}).then(setSubjects).catch(() => toast.error("Could not load subjects."));
+  }, []);
   const sessionId = form.watch("sessionId");
-  useEffect(() => { if (sessionId) sectionOptions(sessionId).then(setSecOptions); else setSecOptions([]); }, [sessionId]);
+  useEffect(() => {
+    if (!sessionId) { setSecOptions([]); return; }
+    sectionOptionsQuery({ sessionId }).then(setSecOptions).catch(() => toast.error("Could not load sections."));
+  }, [sessionId]);
 
   function submit(values: CreateAssignmentInput) {
     startTransition(async () => {

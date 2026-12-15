@@ -8,6 +8,8 @@ import { getCurrentSession } from "@/lib/school";
 import { getCurrentUser } from "@/lib/current-user";
 import { getTeacherByUserId } from "@/features/dashboard/teacher-queries";
 import { requirePermission } from "@/lib/guards";
+import { todayIn } from "@/lib/dates";
+import { getTimezone } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Mark attendance" };
 
@@ -18,7 +20,7 @@ async function Content() {
   const teacher = await getTeacherByUserId(user.id);
   if (!teacher) return <PageHeader title="Mark attendance" description="Your teacher profile is not linked." breadcrumbs={[{ label: "Attendance" }]} />;
   const sections = await teacherSections(teacher.id, session.id);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(await getTimezone());
   return (
     <>
       <PageHeader title="Mark attendance" description={`${session.name} · Choose a section and date.`} breadcrumbs={[{ label: "Attendance" }]} />
